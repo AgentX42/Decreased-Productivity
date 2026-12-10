@@ -1,30 +1,58 @@
 {
-   "background": {
-      "scripts": [ "js/background.js" ]
-   },
-   "content_scripts": [ {
+  "background": {
+    "scripts": [
+      "js/background.js"
+    ]
+  },
+  "content_scripts": [
+    {
       "all_frames": true,
-      "js": [ "js/jquery.js", "js/keypress-2.1.4.min.js", "js/dp.js" ],
-      "matches": [ "http://*/*", "https://*/*" ],
+      "js": [
+        "js/jquery.js",
+        "js/keypress-2.1.4.min.js",
+        "js/dp.js"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
       "run_at": "document_start"
-   } ],
-   "default_locale": "en",
-   "description": "Discreetly surf the web! Control exactly how you want web pages to look like.",
-   "icons": {
-      "128": "img/icon128.png",
-      "16": "img/icon16.png",
-      "24": "img/icon24.png",
-      "32": "img/icon32.png",
-      "48": "img/icon48.png"
-   },
-   "manifest_version": 2,
-   "minimum_chrome_version": "6",
-   "name": "Decreased Productivity",
-   "options_page": "options.html",
-   "page_action": {
-      "default_icon": "img/addressicon/coffee.png",
-      "default_title": "Decreased Productivity"
-   },
-   "permissions": [ "http://*/*", "https://*/*", "contextMenus", "tabs" ],
-   "version": "0.46.56.12"
+    }
+  ],
+  "default_locale": "en",
+  "description": "Discreetly surf the web! Control exactly how you want web pages to look like.",
+  "icons": {
+    "16": "img/icon16.png",
+    "24": "img/icon24.png",
+    "32": "img/icon32.png",
+    "48": "img/icon48.png",
+    "128": "img/icon128.png"
+  },
+  "manifest_version": 2,
+  "name": "Decreased Productivity - Window Mode",
+  "page_action": {
+    "default_icon": "img/addressicon/coffee.png",
+    "default_title": "Decreased Productivity"
+  },
+  "permissions": [
+    "http://*/*",
+    "https://*/*",
+    "contextMenus",
+    "tabs"
+  ],
+  "version": "0.46.57.0",
+  "browser_action": {
+    "default_icon": "img/addressicon/coffee.png",
+    "default_title": "Decreased Productivity"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "decreased-productivity-window@agentx42",
+      "strict_min_version": "57.0"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
 }
