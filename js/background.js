@@ -3,25 +3,29 @@
 // Supporting functions by AdThwart - T. Joseph
 
 //'use strict'; - enable after testing
-var version = (function () {
-	var xhr = new XMLHttpRequest();
-	xhr.open('GET', chrome.extension.getURL('manifest.json'), false);
-	xhr.send(null);
-	return JSON.parse(xhr.responseText).version;
-}());
+var version = chrome.runtime.getManifest().version;
 var cloakedTabs = [];
 var uncloakedTabs = [];
 var contextLoaded = false;
 var dpicon, dptitle;
 var blackList, whiteList;
+// Window IDs are session-local; never persist them across restarts.
+var windowCloak = new Map();
 
 // ----- Supporting Functions
 
 function enabled(tab, dpcloakindex) {
-	var dpdomaincheck = domainCheck(extractDomainFromURL(tab.url));
-	var dpcloakindex = dpcloakindex || cloakedTabs.indexOf(tab.windowId+"|"+tab.id);
-	if ((localStorage["enable"] == "true" || dpdomaincheck == '1') && dpdomaincheck != '0' && (localStorage["global"] == "true" || (localStorage["global"] == "false" && (dpcloakindex != -1 || localStorage["newPages"] == "Cloak" || dpdomaincheck == '1')))) return 'true';
-	return 'false';
+	var domain = domainCheck(extractDomainFromURL(tab.url || ''));
+	if (domain == '0') return 'false';
+	if (domain == '1') return 'true';
+	if (localStorage['enable'] != 'true') return 'false';
+	if (localStorage['global'] == 'true') return 'true';
+	var key = tab.windowId+'|'+tab.id;
+	if (uncloakedTabs.indexOf(key) !== -1) return 'false';
+	if (typeof dpcloakindex !== 'number') dpcloakindex = cloakedTabs.indexOf(key);
+	if (dpcloakindex !== -1) return 'true';
+	if (windowCloak.has(tab.windowId)) return windowCloak.get(tab.windowId) ? 'true' : 'false';
+	return localStorage['newPages'] == 'Cloak' ? 'true' : 'false';
 }
 function domainCheck(domain) {
 	if (!domain) return '-1';
@@ -123,6 +127,7 @@ function setDefaultOptions() {
 	defaultOptionValue("hotkey", "CTRL F12");
 	defaultOptionValue("paranoidhotkey", "ALT P");
 	defaultOptionValue("global", "false");
+	defaultOptionValue("windowMode", "false");
 	defaultOptionValue("newPages", "Uncloak");
 	defaultOptionValue("sfwmode", "SFW");
 	defaultOptionValue("savedsfwmode", "");
@@ -205,8 +210,7 @@ function dpContext() {
 }
 // ----- Main Functions
 function checkChrome(url) {
-	if (url.substring(0, 6) == 'chrome') return true;
-	return false;
+	return !/^https?:\/\//i.test(url || '');
 }
 function hotkeyChange() {
 	chrome.windows.getAll({"populate":true}, function(windows) {
@@ -262,6 +266,7 @@ function recursiveCloak(enable, global, tabId) {
 	}
 }
 function magician(enable, tabId) {
+	updateToolbar(enable, tabId);
 	if (enable == 'true') {
 		if (localStorage["disableFavicons"] == 'true' && localStorage["hidePageTitles"] == 'true')
 			chrome.tabs.executeScript(tabId, {code: 'init();faviconblank();replaceTitle("'+localStorage["pageTitleText"]+'");titleBind("'+localStorage["pageTitleText"]+'");', allFrames: true});
@@ -280,30 +285,17 @@ function magician(enable, tabId) {
 	} else chrome.pageAction.hide(tabId);
 }
 function dpHandle(tab) {
-	if (checkChrome(tab.url)) return;
-	if (localStorage["global"] == "true" && domainCheck(extractDomainFromURL(tab.url)) != 1) {
-		if (localStorage["enable"] == "true") {
-			recursiveCloak('false', 'true');
-			localStorage["enable"] = "false";
-		} else {
-			recursiveCloak('true', 'true');
-			localStorage["enable"] = "true";
-		}
-	} else {
-		var dpTabId = tab.windowId+"|"+tab.id;
-		var dpcloakindex = cloakedTabs.indexOf(dpTabId);
-		var dpuncloakindex = uncloakedTabs.indexOf(dpTabId);
-		localStorage["enable"] = "true";
-		if (dpcloakindex != -1) {
-			magician('false', tab.id);
-			if (dpuncloakindex == -1) uncloakedTabs.push(dpTabId);
-			cloakedTabs.splice(dpcloakindex, 1);
-		} else {
-			magician('true', tab.id);
-			cloakedTabs.push(dpTabId);
-			if (dpuncloakindex != -1) uncloakedTabs.splice(dpuncloakindex, 1);
-		}
+	if (localStorage['global'] == 'true') {
+		var desired = localStorage['enable'] != 'true';
+		localStorage['enable'] = desired ? 'true' : 'false';
+		recursiveCloak(localStorage['enable'], 'true');
+		return;
 	}
+	if (localStorage['windowMode'] == 'true') { toggleWindow(tab); return; }
+	if (checkChrome(tab.url)) return;
+	var desired = enabled(tab) != 'true';
+	localStorage['enable'] = 'true';
+	applyWindowTab(tab, desired);
 }
 function setDPIcon() {
 	dpicon = localStorage["iconType"];
@@ -311,6 +303,7 @@ function setDPIcon() {
 	chrome.windows.getAll({"populate":true}, function(windows) {
 		windows.map(function(window) {
 			window.tabs.map(function(tab) {
+				updateToolbar(enabled(tab), tab.id);
 				if (cloakedTabs.indexOf(tab.windowId+"|"+tab.id) != -1) chrome.pageAction.setIcon({path: "img/addressicon/"+dpicon+".png", tabId: tab.id});
 				else chrome.pageAction.setIcon({path: "img/addressicon/"+dpicon+"-disabled.png", tabId: tab.id});
 				chrome.pageAction.setTitle({title: dptitle, tabId: tab.id});
@@ -330,6 +323,11 @@ chrome.tabs.onUpdated.addListener(function(tabid, changeinfo, tab) {
 		var dpTabId = tab.windowId+"|"+tabid;
 		var dpcloakindex = cloakedTabs.indexOf(dpTabId);
 		var enable = enabled(tab, dpcloakindex);
+		updateToolbar(enable, tabid);
+		if (localStorage["global"] != "true" && windowCloak.has(tab.windowId)) {
+			if (!checkChrome(tab.url)) magician(enable, tabid);
+			return;
+		}
 		if (localStorage["showIcon"] == "true") {
 			if (enable == "true") chrome.pageAction.setIcon({path: "img/addressicon/"+dpicon+".png", tabId: tabid});
 			else chrome.pageAction.setIcon({path: "img/addressicon/"+dpicon+"-disabled.png", tabId: tabid});
@@ -442,8 +440,62 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 chrome.pageAction.onClicked.addListener(function(tab) {
 	dpHandle(tab);
 });
+// Window and toolbar controls added in the AgentX42 fork.
+function updateToolbar(enable, tabId) {
+	if (!chrome.browserAction) return;
+	chrome.browserAction.setIcon({path:'img/addressicon/'+(dpicon || 'coffee')+(enable == 'true' ? '' : '-disabled')+'.png',tabId:tabId});
+	chrome.browserAction.setTitle({title:(dptitle || 'Decreased Productivity')+' - '+(localStorage['global'] == 'true' ? 'global' : localStorage['windowMode'] == 'true' ? 'window' : 'tab')+' mode - '+(enable == 'true' ? 'cloaked' : 'uncloaked'),tabId:tabId});
+}
+function applyWindowTab(tab, desired) {
+	if (checkChrome(tab.url)) return;
+	var key = tab.windowId+'|'+tab.id;
+	cloakedTabs = cloakedTabs.filter(function(id) { return id !== key; });
+	uncloakedTabs = uncloakedTabs.filter(function(id) { return id !== key; });
+	(desired ? cloakedTabs : uncloakedTabs).push(key);
+	var domain = domainCheck(extractDomainFromURL(tab.url));
+	magician(domain == '1' || (domain != '0' && desired) ? 'true' : 'false', tab.id);
+}
+function toggleWindow(tab) {
+	var windowId = tab.windowId;
+	localStorage['enable'] = 'true';
+	var desired = !windowCloak.get(windowId);
+	windowCloak.set(windowId, desired);
+	chrome.tabs.query({windowId:windowId}, function(tabs) {
+		if (windowCloak.get(windowId) !== desired) return;
+		tabs.forEach(function(t) { applyWindowTab(t, desired); });
+	});
+}
+function chooseScope(scope) {
+	var wasGlobal = localStorage['global'] == 'true';
+	localStorage['global'] = scope === 'global' ? 'true' : 'false';
+	localStorage['windowMode'] = scope === 'window' ? 'true' : 'false';
+	if (scope === 'global' && !wasGlobal) {
+		windowCloak.clear();
+		localStorage['enable'] = 'true';
+		recursiveCloak('true', 'true');
+	}
+	if (wasGlobal && scope !== 'global') localStorage['enable'] = 'true';
+	setDPIcon();
+}
+chrome.windows.onRemoved.addListener(function(windowId) { windowCloak.delete(windowId); });
+chrome.tabs.onAttached.addListener(function(tabId, info) {
+	cloakedTabs = cloakedTabs.filter(function(id) { return id.split('|')[1] != tabId; });
+	uncloakedTabs = uncloakedTabs.filter(function(id) { return id.split('|')[1] != tabId; });
+	chrome.tabs.get(tabId, function(tab) {
+		if (chrome.runtime.lastError || !tab) return;
+		applyWindowTab(tab, enabled(tab) == 'true');
+	});
+});
 // Execute
 setDefaultOptions();
+if (chrome.browserAction) {
+	chrome.browserAction.onClicked.addListener(function(tab) { dpHandle(tab); });
+	['tab','window','global'].forEach(function(scope) {
+		var labels = {tab:'Use tab mode',window:'Use window mode',global:'Use global mode (all windows)'};
+		chrome.contextMenus.create({id:'dp-scope-'+scope,title:labels[scope],contexts:['browser_action','page_action'],onclick:function() { chooseScope(scope); }});
+	});
+	chrome.contextMenus.create({id:'dp-options',title:'Options',contexts:['browser_action','page_action'],onclick:function() { chrome.runtime.openOptionsPage(); }});
+}
 // save blacklist and whitelist in global variable for faster lookups
 initLists();
 setDPIcon();
