@@ -4,16 +4,16 @@
       "message": "Black"
    },
    "blacklist": {
-      "description": "Blacklist",
-      "message": "Blacklist"
+      "description": "Enforced Cloaking",
+      "message": "Enforced Cloaking"
    },
    "blacklistdomain": {
-      "description": "Blacklist this Domain",
-      "message": "Blacklist this Domain"
+      "description": "Enforce Cloaking",
+      "message": "Enforce Cloaking"
    },
    "blacklisted": {
-      "description": "Blacklisted",
-      "message": "Blacklisted"
+      "description": "Enforced cloaking:",
+      "message": "Enforced cloaking:"
    },
    "blue": {
       "description": "Blue",
@@ -228,16 +228,16 @@
       "message": "Unbold Text"
    },
    "removelist": {
-      "description": "Remove from lists",
-      "message": "Remove from lists"
+      "description": "Remove Exception",
+      "message": "Remove Exception"
    },
    "removefromblacklist": {
-      "description": "Remove all entries from the blacklist?",
-      "message": "Remove all entries from the blacklist?"
+      "description": "Remove all enforced cloaking exceptions",
+      "message": "Remove all enforced cloaking exceptions"
    },
    "removefromwhitelist": {
-      "description": "Remove all entries from the whitelist?",
-      "message": "Remove all entries from the whitelist?"
+      "description": "Remove all exclusions from cloaking",
+      "message": "Remove all exclusions from cloaking"
    },
    "revertcolours": {
       "description": "Revert Colors",
@@ -376,15 +376,15 @@
       "message": "White"
    },
    "whitelist": {
-      "description": "Whitelist",
-      "message": "Whitelist"
+      "description": "Excluded from Cloaking",
+      "message": "Excluded from Cloaking"
    },
    "whitelistdomain": {
-      "description": "Whitelist this Domain",
-      "message": "Whitelist this Domain"
+      "description": "Exclude from Cloaking",
+      "message": "Exclude from Cloaking"
    },
    "whitelisted": {
-      "description": "Whitelisted",
-      "message": "Whitelisted"
+      "description": "Excluded from cloaking:",
+      "message": "Excluded from cloaking:"
    }
 }
