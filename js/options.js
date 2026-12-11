@@ -218,9 +218,7 @@ function i18load() {
 	$(".i18_people").html(chrome.i18n.getMessage("people"));
 	$(".i18_translators").html(chrome.i18n.getMessage("translators"));
 	$(".i18_help").html(chrome.i18n.getMessage("help"));
-	$(".i18_support").html(chrome.i18n.getMessage("support"));
 	$("#customcssdesc").html(chrome.i18n.getMessage("customcss"));
-	$(".i18_supportimg").attr({alt: chrome.i18n.getMessage("support"), title:  chrome.i18n.getMessage("support")});
 }
 function loadOptions() {
 	document.title = chrome.i18n.getMessage("dpoptions");
