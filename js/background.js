@@ -477,7 +477,7 @@ chrome.browserAction.onClicked.addListener(function(tab) { dpHandle(tab); });
 chrome.contextMenus.create({id:'dp-divider',type:'separator',contexts:['browser_action']});
 chrome.contextMenus.create({id:'dp-domain',title:'Domain exceptions',contexts:['browser_action']});
 ['whitelistdomain','blacklistdomain','removelist'].forEach(function(label, action) {
-    chrome.contextMenus.create({id:'dp-domain-'+action,parentId:'dp-domain',title:chrome.i18n.getMessage(label),contexts:['browser_action'],onclick:function(info,tab) { changeDomainException(tab, action); }});
+    chrome.contextMenus.create({id:'dp-domain-'+action,parentId:'dp-domain',title:chrome.i18n.getMessage(label),icons:{16:['img/domain-menu/eye.svg','img/domain-menu/eye-off.svg','img/domain-menu/reset.svg'][action]},contexts:['browser_action'],onclick:function(info,tab) { changeDomainException(tab, action); }});
 });
 chrome.contextMenus.create({id:'dp-options',title:'Options',contexts:['browser_action'],onclick:function() { chrome.runtime.openOptionsPage(); }});
 scopeMenuReady = true;
