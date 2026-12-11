@@ -1,36 +1,51 @@
-# Decreased Productivity
-Discreetly surf the web! Control exactly how you want web pages to look like. A Chrome and Firefox extension.
+# Decreased Productivity - Window Mode
 
-* Chrome: https://chrome.google.com/webstore/detail/decreased-productivity/nlbpiflhmdcklcbihngeffpmoklbiooj
-* Firefox: https://addons.mozilla.org/firefox/addon/decreased-productivity-andryou/
+A Firefox fork of Decreased Productivity that lets you customize the appearance of websites and toggle cloaking for an individual tab, a browser window, or all windows.
 
-Decreased Productivity (DP) creates a more "consistent" browsing experience (for you and others around you) by letting you control what you want to see ("stealth browsing" => text/page background colours, the cloaking of images, hiding page favicons, changing fonts, etc.). You can choose what style you want (e.g. green text on a black background) by going to the Options page (right-click on icon in address bar and click on "Options"). DP has tab-specific support and domain whitelisting/blacklisting!
+**Firefox installation:** [Download the signed Firefox add-on from Releases](https://github.com/AgentX42/Decreased-Productivity/releases) (the first signed release is pending Mozilla approval).
 
-Translated for 17 different languages/dialects: Arabic, German, English (US), English (British), Spanish, Tagalog, French, Italian, Japanese, Korean, Portuguese (Brazil), Portuguese (Portugal), Russian, Turkish, Vietnamese, Chinese (Simplified), and Chinese (Traditional)!
+## Original project
 
-Please note that I am not responsible for what you do with this extension and any subsequent consequences; please browse responsibly.
+Based on Decreased Productivity by Andrew Young (andryou), with contributions from the original project contributors.
 
-Featured on Lifehacker: http://lifehacker.com/5666312/decreased-productivity-for-chrome-camouflages-your-non+work-browsing
+- [Original add-on on GitHub](https://github.com/andryou/Decreased-Productivity)
+- [Original Add-On Featured on Lifehacker](https://lifehacker.com/5666312/decreased-productivity-for-chrome-camouflages-your-non+work-browsing)
 
 ## Features
-* change the default font for cloaked pages (Calibri, Helvetica, Arial, a custom font, or leave page fonts unchanged)
-* set page background, text, link, and table border colours
-* hide page icons (aka favicons)
-* replace page titles
-* keyboard toggle (CTRL/CMD + 12)
-* choose between tab-specific cloaking or global cloaking
-* choose whether new tabs are cloaked or uncloaked by default
-* control image opacity
-* whitelist/blacklist domains (whitelisted domains will never be cloaked while blacklisted domains will always be cloaked (even if "Enable" is unticked))
-* adds right-click option to open links/images safely (can be removed in Options)
-* choose to always show images that are within a specified dimension
-* choose between five modes: Paranoid (remove images and multimedia), SFW0 (cloak images and multimedia), SFW1 (cloak images and remove multimedia), SFW2 (cloak images only), and NSFW (show all)
-* add and customize a toggle cloak icon in address bar
+
+- Pinnable Firefox toolbar button with a mode indicator in its context menu.
+- Tab mode: toggle the current tab independently.
+- Window mode: toggle all applicable tabs in the current window; new tabs inherit that window's state.
+- Global mode: toggle all applicable tabs in all windows.
+- Domain exceptions: **Exclude from Cloaking**, **Enforce Cloaking**, and **Remove Exception**.
+- Customize fonts, colors, image opacity, page titles, favicons, and custom CSS.
+- Five appearance modes: Paranoid, SFW0 (labeled SFW), SFW1, SFW2, and NSFW.
+- Configurable keyboard shortcuts, including Ctrl+F12 to toggle and Alt+P for Paranoid mode.
+- Import and export settings, and open links/images in cloaked tabs from the context menu.
+- Retains the original project's existing translations; the new mode labels and updated domain terminology are available in English.
 
 ## To Use
-1. Install the extension from the Chrome Web Store: https://chrome.google.com/webstore/detail/decreased-productivity/nlbpiflhmdcklcbihngeffpmoklbiooj (or download this repo and load as a local extension)
-2. (optional) Allow in Incognito Mode (Incognito Mode and this extension complement each other!)
 
-## Showing Thanks
-* Click on the coffee-cup icon in the Options page to support me via PayPal :)
-* Bitcoin: **39VJ5L9Yd6WocG6r88uE7ZZnM5J2M5bW92**
+### Install permanently
+
+1. Download the Mozilla-signed .xpi from the [Releases page](https://github.com/AgentX42/Decreased-Productivity/releases) once it is available.
+2. In Firefox, open about:addons and select Install Add-on From File from the gear menu.
+3. Select the .xpi and approve the Firefox installation prompt.
+4. Pin the extension from Firefox's Extensions menu.
+
+### Try a development build
+
+1. Download the ZIP of the window-mode branch and extract it.
+2. Open about:debugging#/runtime/this-firefox in Firefox.
+3. Click Load Temporary Add-on and select manifest.json from the extracted folder.
+4. The temporary add-on is removed when Firefox restarts.
+
+### Use the extension
+
+Right-click the toolbar coffee cup to choose Tab, Window, or Global mode, then click the icon to toggle cloaking. Selecting Global mode enables cloaking across all applicable windows. Use the Domain exceptions submenu to override the selected mode for particular websites. Open Options to customize appearance and shortcuts.
+
+The extension changes page appearance; it is not an access-control, privacy, or security tool. Its settings and domain exceptions are stored locally; it does not transmit user data to a server.
+
+## License
+
+GNU General Public License v3.0 only, as specified for the original Firefox add-on. See [LICENSE](LICENSE). Original copyrights and third-party library licenses remain in effect.
