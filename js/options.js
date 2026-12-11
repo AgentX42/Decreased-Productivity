@@ -139,7 +139,7 @@ function selectAll(id) {
 	$("#"+id).select();
 }
 function i18load() {
-	$("#title").html("Decreased Productivity v"+version);
+	$("#title").text("Decreased Productivity - Window Mode v"+version);
 	$(".i18_default").html(chrome.i18n.getMessage("default"));
 	$(".i18_enable").html(chrome.i18n.getMessage("enable"));
 	$(".i18_enabled").html(chrome.i18n.getMessage("enabled"));
