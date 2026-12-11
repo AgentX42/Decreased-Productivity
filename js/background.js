@@ -171,27 +171,6 @@ function setDefaultOptions() {
 	if (!optionExists("blackList")) localStorage['blackList'] = JSON.stringify([]);
 	if (!optionExists("whiteList")) localStorage['whiteList'] = JSON.stringify([]);
 }
-// Context Menu
-chrome.contextMenus.create({"title": chrome.i18n.getMessage("whitelistdomain"), "contexts": ['browser_action','page_action'], "onclick": function(info, tab){
-	if (tab.url.substring(0, 4) != 'http') return;
-	domainHandler(extractDomainFromURL(tab.url), 0);
-	if (localStorage["enable"] == "true") magician('false', tab.id);
-}});
-chrome.contextMenus.create({"title": chrome.i18n.getMessage("blacklistdomain"), "contexts": ['browser_action','page_action'], "onclick": function(info, tab){
-	if (tab.url.substring(0, 4) != 'http') return;
-	domainHandler(extractDomainFromURL(tab.url), 1);
-	if (localStorage["enable"] == "true") magician('true', tab.id);
-}});
-chrome.contextMenus.create({"title": chrome.i18n.getMessage("removelist"), "contexts": ['browser_action','page_action'], "onclick": function(info, tab){
-	if (tab.url.substring(0, 4) != 'http') return;
-	domainHandler(extractDomainFromURL(tab.url), 2);
-	if (localStorage["enable"] == "true")  {
-		var flag = 'false';
-		if (localStorage['newPages'] == 'Cloak' || localStorage['global'] == 'true') flag = 'true';
-		magician(flag, tab.id);
-	}
-}});
-
 // Called by clicking on the context menu item
 function newCloak(info, tab) {
 	// Enable cloaking (in case its been disabled) and open the link in a new tab
@@ -277,12 +256,6 @@ function magician(enable, tabId) {
 		else if (localStorage["disableFavicons"] != 'true' && localStorage["hidePageTitles"] != 'true')
 			chrome.tabs.executeScript(tabId, {code: 'init();faviconrestore();titleRestore();', allFrames: true});
 	} else chrome.tabs.executeScript(tabId, {code: "removeCss();", allFrames: true});
-	if (localStorage["showIcon"] == 'true') {
-		if (enable == 'true') chrome.pageAction.setIcon({path: "img/addressicon/"+dpicon+".png", tabId: tabId});
-		else chrome.pageAction.setIcon({path: "img/addressicon/"+dpicon+"-disabled.png", tabId: tabId});
-		chrome.pageAction.setTitle({title: dptitle, tabId: tabId});
-		chrome.pageAction.show(tabId);
-	} else chrome.pageAction.hide(tabId);
 }
 function dpHandle(tab) {
 	if (localStorage['global'] == 'true') {
@@ -293,22 +266,19 @@ function dpHandle(tab) {
 	}
 	if (localStorage['windowMode'] == 'true') { toggleWindow(tab); return; }
 	if (checkChrome(tab.url)) return;
+	if (domainCheck(extractDomainFromURL(tab.url)) != "-1") return;
 	var desired = enabled(tab) != 'true';
 	localStorage['enable'] = 'true';
 	applyWindowTab(tab, desired);
 }
 function setDPIcon() {
+	syncScopeMenu();
 	dpicon = localStorage["iconType"];
 	dptitle = localStorage["iconTitle"];
 	chrome.windows.getAll({"populate":true}, function(windows) {
 		windows.map(function(window) {
 			window.tabs.map(function(tab) {
 				updateToolbar(enabled(tab), tab.id);
-				if (cloakedTabs.indexOf(tab.windowId+"|"+tab.id) != -1) chrome.pageAction.setIcon({path: "img/addressicon/"+dpicon+".png", tabId: tab.id});
-				else chrome.pageAction.setIcon({path: "img/addressicon/"+dpicon+"-disabled.png", tabId: tab.id});
-				chrome.pageAction.setTitle({title: dptitle, tabId: tab.id});
-				if (localStorage["showIcon"] == 'true') chrome.pageAction.show(tab.id);
-				else chrome.pageAction.hide(tab.id);
 			});
 		});
 	});
@@ -328,19 +298,15 @@ chrome.tabs.onUpdated.addListener(function(tabid, changeinfo, tab) {
 			if (!checkChrome(tab.url)) magician(enable, tabid);
 			return;
 		}
-		if (localStorage["showIcon"] == "true") {
-			if (enable == "true") chrome.pageAction.setIcon({path: "img/addressicon/"+dpicon+".png", tabId: tabid});
-			else chrome.pageAction.setIcon({path: "img/addressicon/"+dpicon+"-disabled.png", tabId: tabid});
-			chrome.pageAction.setTitle({title: dptitle, tabId: tabid});
-			chrome.pageAction.show(tabid);
-		} else chrome.pageAction.hide(tabid);
 		if (checkChrome(tab.url)) return;
 		var dpuncloakindex = uncloakedTabs.indexOf(dpTabId);
 		if (enable == "true") {
 			magician('true', tabid);
 			if (localStorage["global"] == "false" && localStorage["enable"] == "false") localStorage["enable"] = "true";
-			if (dpcloakindex == -1) cloakedTabs.push(dpTabId);
-			if (dpuncloakindex != -1) uncloakedTabs.splice(dpuncloakindex, 1);
+			if (domainCheck(extractDomainFromURL(tab.url)) == "-1") {
+				if (dpcloakindex == -1) cloakedTabs.push(dpTabId);
+				if (dpuncloakindex != -1) uncloakedTabs.splice(dpuncloakindex, 1);
+			}
 		} else {
 			if (localStorage["enableStickiness"] == "true") {
 				if (tab.openerTabId) {
@@ -382,7 +348,7 @@ var requestDispatchTable = {
 		var dpTabId = sender.tab.windowId+"|"+sender.tab.id;
 		var dpcloakindex = cloakedTabs.indexOf(dpTabId);
 		var enable = enabled(sender.tab, dpcloakindex);
-		if (enable == 'true' && dpcloakindex == -1) cloakedTabs.push(dpTabId);
+		if (enable == 'true' && dpcloakindex == -1 && domainCheck(extractDomainFromURL(sender.tab.url)) == "-1") cloakedTabs.push(dpTabId);
 		sendResponse({enable: enable, background: localStorage["s_bg"], favicon: localStorage["disableFavicons"], hidePageTitles: localStorage["hidePageTitles"], pageTitleText: localStorage["pageTitleText"], enableToggle: localStorage["enableToggle"], hotkey: localStorage["hotkey"], paranoidhotkey: localStorage["paranoidhotkey"]});
 	},
 	"toggle": function(request, sender, sendResponse) {
@@ -436,10 +402,6 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
 	if (request.reqtype in requestDispatchTable) requestDispatchTable[request.reqtype](request, sender, sendResponse);
 	else sendResponse({});
 });
-// ----- If page action icon is clicked, either enable or disable the cloak
-chrome.pageAction.onClicked.addListener(function(tab) {
-	dpHandle(tab);
-});
 // Window and toolbar controls added in the AgentX42 fork.
 function updateToolbar(enable, tabId) {
 	if (!chrome.browserAction) return;
@@ -486,16 +448,39 @@ chrome.tabs.onAttached.addListener(function(tabId, info) {
 		applyWindowTab(tab, enabled(tab) == 'true');
 	});
 });
+// Toolbar-only controls. Firefox limits action menus to six top-level items.
+var scopeMenuReady = false;
+function currentScope() {
+    return localStorage['global'] == 'true' ? 'global' : localStorage['windowMode'] == 'true' ? 'window' : 'tab';
+}
+function syncScopeMenu() {
+    if (!scopeMenuReady) return;
+    chrome.contextMenus.update('dp-scope-' + currentScope(), {checked:true});
+}
+function changeDomainException(tab, action) {
+    if (!tab || checkChrome(tab.url)) return;
+    var domain = extractDomainFromURL(tab.url);
+    domainHandler(domain, action);
+    chrome.tabs.query({}, function(tabs) {
+        tabs.forEach(function(t) {
+            if (!checkChrome(t.url) && extractDomainFromURL(t.url) === domain) magician(enabled(t), t.id);
+        });
+    });
+}
 // Execute
 setDefaultOptions();
-if (chrome.browserAction) {
-	chrome.browserAction.onClicked.addListener(function(tab) { dpHandle(tab); });
-	['tab','window','global'].forEach(function(scope) {
-		var labels = {tab:'Use tab mode',window:'Use window mode',global:'Use global mode (all windows)'};
-		chrome.contextMenus.create({id:'dp-scope-'+scope,title:labels[scope],contexts:['browser_action','page_action'],onclick:function() { chooseScope(scope); }});
-	});
-	chrome.contextMenus.create({id:'dp-options',title:'Options',contexts:['browser_action','page_action'],onclick:function() { chrome.runtime.openOptionsPage(); }});
-}
+chrome.browserAction.onClicked.addListener(function(tab) { dpHandle(tab); });
+['tab','window','global'].forEach(function(scope) {
+    var labels = {tab:'Use tab mode',window:'Use window mode',global:'Use global mode'};
+    chrome.contextMenus.create({id:'dp-scope-'+scope,title:labels[scope],type:'radio',checked:currentScope()===scope,contexts:['browser_action'],onclick:function() { chooseScope(scope); }});
+});
+chrome.contextMenus.create({id:'dp-divider',type:'separator',contexts:['browser_action']});
+chrome.contextMenus.create({id:'dp-domain',title:'Domain exceptions',contexts:['browser_action']});
+['whitelistdomain','blacklistdomain','removelist'].forEach(function(label, action) {
+    chrome.contextMenus.create({id:'dp-domain-'+action,parentId:'dp-domain',title:chrome.i18n.getMessage(label),contexts:['browser_action'],onclick:function(info,tab) { changeDomainException(tab, action); }});
+});
+chrome.contextMenus.create({id:'dp-options',title:'Options',contexts:['browser_action'],onclick:function() { chrome.runtime.openOptionsPage(); }});
+scopeMenuReady = true;
 // save blacklist and whitelist in global variable for faster lookups
 initLists();
 setDPIcon();
