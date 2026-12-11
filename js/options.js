@@ -208,8 +208,8 @@ function i18load() {
 	$(".i18_savecolours").val(chrome.i18n.getMessage("savecolours"));
 	$(".i18_revertcolours").val(chrome.i18n.getMessage("revertcolours"));
 	$(".i18_domain").html(chrome.i18n.getMessage("domain"));
-	$(".i18_addwhitelist").val("+ "+chrome.i18n.getMessage("whitelist"));
-	$(".i18_addblacklist").val("+ "+chrome.i18n.getMessage("blacklist"));
+	$(".i18_addwhitelist").val("+ "+chrome.i18n.getMessage("whitelistdomain"));
+	$(".i18_addblacklist").val("+ "+chrome.i18n.getMessage("blacklistdomain"));
 	$(".i18_whitelist").html(chrome.i18n.getMessage("whitelist"));
 	$(".i18_blacklist").html(chrome.i18n.getMessage("blacklist"));
 	$(".i18_clear").html(chrome.i18n.getMessage("clear"));
