@@ -36,7 +36,7 @@
     "contextMenus",
     "tabs"
   ],
-  "version": "0.46.57.1",
+  "version": "0.46.57.2",
   "browser_action": {
     "default_icon": "img/addressicon/coffee.png",
     "default_title": "Decreased Productivity"
