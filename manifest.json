@@ -30,17 +30,13 @@
   },
   "manifest_version": 2,
   "name": "Decreased Productivity - Window Mode",
-  "page_action": {
-    "default_icon": "img/addressicon/coffee.png",
-    "default_title": "Decreased Productivity"
-  },
   "permissions": [
     "http://*/*",
     "https://*/*",
     "contextMenus",
     "tabs"
   ],
-  "version": "0.46.57.0",
+  "version": "0.46.57.1",
   "browser_action": {
     "default_icon": "img/addressicon/coffee.png",
     "default_title": "Decreased Productivity"
