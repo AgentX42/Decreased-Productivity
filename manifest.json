@@ -44,7 +44,12 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "decreased-productivity-window@agentx42",
-      "strict_min_version": "57.0"
+      "strict_min_version": "57.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
   "options_ui": {
