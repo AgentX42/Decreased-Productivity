@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			listclear(1);
 		}
 	});
-	$("#enable, #enableToggle, #enableStickiness, #disableFavicons, #hidePageTitles, #showUnderline, #collapseimage, #removeBold, #showContext, #showIcon, #showUpdateNotifications").click(saveOptions);
+	$("#enable, #enableToggle, #enableStickiness, #disableFavicons, #hidePageTitles, #showUnderline, #collapseimage, #removeBold, #showContext, #showUpdateNotifications").click(saveOptions);
 	$("#iconTitle, #customcss").blur(saveOptions);
 	$("#s_bg, #s_text, #s_link, #s_table").keyup(updateDemo);
 	$("#global").click(function() {
@@ -178,7 +178,7 @@ function i18load() {
 	$(".i18_showicon").html(chrome.i18n.getMessage("showicon"));
 	$(".i18_showicon2").html(chrome.i18n.getMessage("showicon2"));
 	$(".i18_showicon_type").html(chrome.i18n.getMessage("showicon_type"));
-	$(".i18_showicon_type2").html(chrome.i18n.getMessage("showicon_type2"));
+	$(".i18_showicon_type2").html("icon to show in toolbar");
 	$(".i18_showicon_title").html(chrome.i18n.getMessage("showicon_title"));
 	$(".i18_showupdate").html(chrome.i18n.getMessage("showupdate"));
 	$(".i18_showupdate2").html(chrome.i18n.getMessage("showupdate2"));
@@ -238,7 +238,6 @@ function loadOptions() {
 	loadElement("opacity1");
 	loadElement("opacity2");
 	loadCheckbox("collapseimage");
-	loadCheckbox("showIcon");
 	loadElement("iconType");
 	loadElement("iconTitle");
 	loadCheckbox("disableFavicons");
@@ -259,7 +258,7 @@ function loadOptions() {
 	loadElement("s_table");
 	loadElement("s_link");
 	if ($('#global').is(':checked')) $("#newPagesRow").css('display', 'none');
-	if ($('#showIcon').is(':checked')) $(".discreeticonrow").show();
+	$(".discreeticonrow").show();
 	if ($('#enableToggle').is(':checked')) $("#hotkeyrow, #paranoidhotkeyrow").show();
 	$("#sampleicon").attr('src', '../img/addressicon/'+$('#iconType').val()+'.png');
 	if (!$('#hidePageTitles').is(':checked')) $("#pageTitle").css('display', 'none');
@@ -309,7 +308,6 @@ function saveOptions() {
 	saveCheckbox("collapseimage");
 	saveElement("newPages");
 	saveElement("sfwmode");
-	saveCheckbox("showIcon");
 	saveElement("iconType");
 	saveElement("iconTitle");
 	saveCheckbox("disableFavicons");
@@ -325,10 +323,8 @@ function saveOptions() {
 	saveElement("font");
 	saveElement("customfont");
 	saveElement("fontsize");
-	if ($('#showIcon').is(':checked')) {
-		$(".discreeticonrow").show();
-		bkg.setDPIcon();
-	} else $(".discreeticonrow").hide();
+	$(".discreeticonrow").show();
+	bkg.setDPIcon();
 	if (isValidColor($('#s_text').val()) && isValidColor($('#s_bg').val()) && isValidColor($('#s_table').val()) && isValidColor($('#s_link').val())) {
 		saveElement("s_text");
 		saveElement("s_bg");
