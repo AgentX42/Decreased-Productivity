@@ -175,29 +175,60 @@ function init() {
 // Favicon.js - Change favicon dynamically [http://ajaxify.com/run/favicon].
 // Copyright (c) 2006 Michael Mahemoff
 // Modifications - Andrew Y.
-function faviconblank() {
-	jQuery(document).ready(function() {
-		if (!jQuery("link#decreasedproductivity"+timestamp).length) {
-			var link = document.createElement("link");
-			link.type = "image/x-icon";
-			link.rel = "shortcut icon";
-			link.id = "decreasedproductivity"+timestamp;
-			link.href = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAAZiS0dEAP8A/wD/oL2nkwAAAAlwSFlzAAALEwAACxMBAJqcGAAAAAd0SU1FB9oFFAADATTAuQQAAAAZdEVYdENvbW1lbnQAQ3JlYXRlZCB3aXRoIEdJTVBXgQ4XAAAAEklEQVQ4y2NgGAWjYBSMAggAAAQQAAGFP6pyAAAAAElFTkSuQmCC'; // transparent png
-			faviconclear();
-			document.getElementsByTagName("head")[0].appendChild(link);
-		}
-	});
-}
+// Track only icon links modified by this extension. Watch for dynamic icons.
+var dpIconOriginals = new Map();
+var dpIconObserver = null;
+var dpBlankIcon = null;
 function faviconclear() {
-	jQuery("link[rel='shortcut icon'], link[rel='icon']").each(function() {
-		jQuery(this).attr('data-rel', jQuery(this).attr('rel')).removeAttr('rel');
-	});
+    if (!dpIconObserver || !document.head) return;
+    document.head.querySelectorAll('link[rel]').forEach(function(link) {
+        if (link === dpBlankIcon) return;
+        var rel = link.getAttribute('rel');
+        if (!/(^|\s)icon(\s|$)/i.test(rel)) return;
+        dpIconOriginals.set(link, rel);
+        link.removeAttribute('rel');
+    });
+    if (!dpBlankIcon || !dpBlankIcon.isConnected) {
+        dpBlankIcon = document.createElement('link');
+        dpBlankIcon.rel = 'icon';
+        dpBlankIcon.type = 'image/png';
+        dpBlankIcon.href = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAAZiS0dEAP8A/wD/oL2nkwAAAAlwSFlzAAALEwAACxMBAJqcGAAAAAd0SU1FB9oFFAADATTAuQQAAAAZdEVYdENvbW1lbnQAQ3JlYXRlZCB3aXRoIEdJTVBXgQ4XAAAAEklEQVQ4y2NgGAWjYBSMAggAAAQQAAGFP6pyAAAAAElFTkSuQmCC';
+        document.head.appendChild(dpBlankIcon);
+    }
+}
+function faviconblank() {
+    if (window !== window.top || dpIconObserver) return;
+    dpIconObserver = new MutationObserver(faviconclear);
+    dpIconObserver.observe(document, {childList:true,subtree:true,attributes:true,attributeFilter:['rel','href']});
+    faviconclear();
 }
 function faviconrestore() {
-	jQuery("link#decreasedproductivity"+timestamp).remove();
-	jQuery("link[data-rel='shortcut icon'], link[data-rel='icon']").each(function() {
-		jQuery(this).attr('rel', jQuery(this).attr('data-rel')).removeAttr('data-rel');
-	});
+    if (window !== window.top || !dpIconObserver) return;
+    dpIconObserver.disconnect();
+    dpIconObserver = null;
+    if (dpBlankIcon) dpBlankIcon.remove();
+    dpBlankIcon = null;
+    dpIconOriginals.forEach(function(rel, link) {
+        if (!link.isConnected) return;
+        // Reinsert the restored link to prompt Firefox to refresh the tab icon.
+        link.setAttribute('rel', rel);
+        var parent = link.parentNode;
+        if (parent) {
+            var next = link.nextSibling;
+            parent.removeChild(link);
+            parent.insertBefore(link, next);
+        }
+    });
+    dpIconOriginals.clear();
+    // Sites using the implicit root favicon have no original link to restore.
+    if (document.head && !Array.from(document.head.querySelectorAll('link[rel]')).some(function(link) {
+        return /(^|\s)icon(\s|$)/i.test(link.getAttribute('rel'));
+    }) && /^https?:$/.test(location.protocol)) {
+        var fallback = document.createElement('link');
+        fallback.rel = 'icon';
+        fallback.href = new URL('/favicon.ico', location.origin).href;
+        document.head.appendChild(fallback);
+    }
 }
 // Favicon Blanking Code END
 function replaceTitle(text) {
