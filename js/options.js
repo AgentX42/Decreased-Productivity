@@ -215,9 +215,6 @@ function i18load() {
 	$(".i18_clear").html(chrome.i18n.getMessage("clear"));
 	$(".i18_save").val(chrome.i18n.getMessage("save"));
 	$(".i18_close").val(chrome.i18n.getMessage("close"));
-	$(".i18_people").html(chrome.i18n.getMessage("people"));
-	$(".i18_translators").html(chrome.i18n.getMessage("translators"));
-	$(".i18_help").html(chrome.i18n.getMessage("help"));
 	$("#customcssdesc").html(chrome.i18n.getMessage("customcss"));
 }
 function loadOptions() {
